@@ -1,0 +1,88 @@
+﻿@model RAGChatbot.Models.ChatViewModel
+
+@{
+    ViewData["Title"] = "RAG Chatbot";
+}
+
+<div class="chat-container">
+
+    <div class="chat-header">
+        <div class="chat-icon">AI</div>
+        <div>
+            <h2>Azure Learning Assistant</h2>
+            <p>Ask questions from your uploaded Azure learning documents.</p>
+        </div>
+    </div>
+
+    <div class="chat-body">
+
+        <div class="welcome-message">
+            <h3>Welcome!</h3>
+            <p>
+                I can help you understand Azure services,
+                .NET development and concepts from your
+                uploaded learning documents.
+            </p>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Question))
+        {
+            <div class="question-message">
+                <strong>You</strong>
+                <p>@Model.Question</p>
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Answer))
+        {
+            <div class="answer-message">
+                <strong>AI Assistant</strong>
+                <p class="answer-text">@Model.Answer</p>
+
+                @if (Model.Sources.Any())
+                {
+                    <div class="sources">
+                        <h4>Reference documents</h4>
+
+                        @foreach (var source in Model.Sources)
+                        {
+                            <div class="source-item">
+                                <span>📄 @source.Title</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <div class="error-message">
+                @Model.ErrorMessage
+            </div>
+        }
+
+    </div>
+
+    <form asp-controller="Chat"
+          asp-action="Index"
+          method="post"
+          class="chat-input-area">
+
+        @Html.AntiForgeryToken()
+
+        <textarea asp-for="Question"
+                  placeholder="Ask something about Azure..."
+                  rows="3"
+                  required></textarea>
+
+        <span asp-validation-for="Question"
+              class="text-danger"></span>
+
+        <button type="submit">
+            Ask AI
+        </button>
+
+    </form>
+
+</div>
