@@ -88,53 +88,6 @@ Example `appsettings.json` structure :
 }
 
 
-Example:
-
-``` powershell
-dotnet user-secrets init
-dotnet user-secrets set "AzureOpenAI:ApiKey" "YOUR_FOUNDRY_API_KEY"
-dotnet user-secrets set "AzureAISearch:ApiKey" "YOUR_SEARCH_QUERY_KEY"
-```
-
-The configuration key names must match those read by the application.
-Use credentials belonging to the corresponding Azure resources. A Search
-query key is intended for search operations; it is not an Azure AI
-Foundry key.
-
-## Run Locally
-
-1.  Clone the repository:
-
-    ``` bash
-    git clone YOUR_GITHUB_REPOSITORY_URL
-    ```
-
-2.  Open the solution in Visual Studio, or navigate to the startup
-    project directory.
-
-3.  Configure the Azure AI Foundry and Azure AI Search values as
-    described above.
-
-4.  Restore dependencies:
-
-    ``` bash
-    dotnet restore
-    ```
-
-5.  Build the project:
-
-    ``` bash
-    dotnet build
-    ```
-
-6.  Run the application:
-
-    ``` bash
-    dotnet run
-    ```
-
-7.  Open the local URL shown in the terminal and ask a question related
-    to the indexed documents.
 
 ## Learning Objectives
 
@@ -154,15 +107,6 @@ This is a **learning project** intended to explore and understand the
 RAG architecture. It is designed to run locally and does not require
 Azure App Service deployment.
 
-## Security Notes
-
--   Never commit API keys, passwords, connection strings, or other
-    secrets.
--   Do not share screenshots or logs containing credential values.
--   If a key is exposed, regenerate it in the corresponding Azure
-    resource.
--   Use the least-privileged credential that supports the operations
-    required by the application.
 
 ## Acknowledgements
 
