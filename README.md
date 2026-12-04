@@ -72,25 +72,21 @@ Chat Interface
 The application requires Azure AI Foundry and Azure AI Search
 configuration.
 
-Example `appsettings.json` structure (use your own resource values):
+Example `appsettings.json` structure :
 
-``` json
+
 {
   "AzureOpenAI": {
-    "Endpoint": "YOUR_AZURE_AI_FOUNDRY_ENDPOINT",
+    "Endpoint": "https://rag-chat-project-resource.services.ai.azure.com",
     "ChatDeployment": "gpt-5-mini",
     "EmbeddingDeployment": "text-embedding-3-small"
   },
   "AzureAISearch": {
-    "Endpoint": "YOUR_AZURE_AI_SEARCH_ENDPOINT",
-    "IndexName": "YOUR_SEARCH_INDEX_NAME"
+    "Endpoint": "https://ragchat-search-2026.search.windows.net",
+    "IndexName": "rag-1796210517117",
   }
 }
-```
 
-Keep API keys and other credentials out of `appsettings.json` and source
-control. For local development, configure them with .NET User Secrets
-from the directory containing the startup project's `.csproj` file.
 
 Example:
 
