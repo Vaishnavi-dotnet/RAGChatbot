@@ -1,26 +1,49 @@
+using RAGChatbot.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddRazorPages();
+builder.Services.AddControllersWithViews();
+
+// Validate required configuration at startup
+try
+{
+    builder.Services.AddAzureOpenAIValidation(builder.Configuration);
+    builder.Services.AddAzureAISearchValidation(builder.Configuration);
+}
+catch (InvalidOperationException ex)
+{
+    Console.WriteLine($"CONFIGURATION ERROR: {ex.Message}");
+    throw;
+}
+
+// Calls Microsoft Foundry deployment-based Azure OpenAI REST routes:
+// /openai/deployments/{deployment}/embeddings
+// /openai/deployments/{deployment}/chat/completions
+builder.Services.AddHttpClient<FoundryInferenceClient>();
+
+builder.Services.AddScoped<IEmbeddingService, EmbeddingService>();
+builder.Services.AddScoped<IAzureSearchService, AzureSearchService>();
+builder.Services.AddScoped<IRagChatService, RagChatService>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    app.UseExceptionHandler("/Chat/Error");
     app.UseHsts();
+}
+else
+{
+    app.UseDeveloperExceptionPage();
 }
 
 app.UseHttpsRedirection();
-
+app.UseStaticFiles();
 app.UseRouting();
-
 app.UseAuthorization();
 
-app.MapStaticAssets();
-app.MapRazorPages()
-   .WithStaticAssets();
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Chat}/{action=Index}/{id?}");
 
 app.Run();
