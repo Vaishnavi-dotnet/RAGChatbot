@@ -16,17 +16,17 @@ public class AzureSearchService : IAzureSearchService
         _configuration = configuration;
 
         string endpoint =
-            configuration["AzureSearch:Endpoint"]
+            configuration["AzureAISearch:Endpoint"]
             ?? throw new InvalidOperationException(
                 "Azure Search endpoint is missing.");
 
         string indexName =
-            configuration["AzureSearch:IndexName"]
+            configuration["AzureAISearch:IndexName"]
             ?? throw new InvalidOperationException(
                 "Azure Search index is missing.");
 
         string apiKey =
-            configuration["AzureSearch:ApiKey"]
+            configuration["AzureAISearch:ApiKey"]
             ?? throw new InvalidOperationException(
                 "Azure Search API key is missing.");
 
@@ -40,16 +40,16 @@ public class AzureSearchService : IAzureSearchService
         float[] embedding)
     {
         string vectorField =
-            _configuration["AzureSearch:VectorField"]!;
+            _configuration["AzureAISearch:VectorField"]!;
 
         string contentField =
-            _configuration["AzureSearch:ContentField"]!;
+            _configuration["AzureAISearch:ContentField"]!;
 
         string titleField =
-            _configuration["AzureSearch:TitleField"]!;
+            _configuration["AzureAISearch:TitleField"]!;
 
         int topK =
-            _configuration.GetValue<int>("AzureSearch:TopK");
+            _configuration.GetValue<int>("AzureAISearch:TopK");
 
         var vectorQuery = new VectorizedQuery(
             embedding.AsMemory())

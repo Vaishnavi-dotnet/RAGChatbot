@@ -1,30 +1,21 @@
-﻿
-using Azure.AI.OpenAI;
-using OpenAI.Embeddings;
-
 namespace RAGChatbot.Services;
 
-public class EmbeddingService : IEmbeddingService
+public sealed class EmbeddingService : IEmbeddingService
 {
-    private readonly EmbeddingClient _embeddingClient;
+    private readonly FoundryInferenceClient _foundryClient;
 
-    public EmbeddingService(
-        AzureOpenAIClient client,
-        IConfiguration configuration)
+    public EmbeddingService(FoundryInferenceClient foundryClient)
     {
-        string deployment =
-            configuration["AzureOpenAI:EmbeddingDeployment"]
-            ?? throw new InvalidOperationException(
-                "Embedding deployment is missing.");
-
-        _embeddingClient = client.GetEmbeddingClient(deployment);
+        _foundryClient = foundryClient;
     }
 
-    public async Task<float[]> GenerateEmbeddingAsync(string text)
+    public Task<float[]> GenerateEmbeddingAsync(string text)
     {
-        var response =
-            await _embeddingClient.GenerateEmbeddingAsync(text);
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            throw new ArgumentException("Text to embed cannot be empty.", nameof(text));
+        }
 
-        return response.Value.ToFloats().ToArray();
+        return _foundryClient.GenerateEmbeddingAsync(text);
     }
 }

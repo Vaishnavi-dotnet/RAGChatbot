@@ -1,60 +1,45 @@
-
-using Azure;
-using Azure.AI.OpenAI;
 using RAGChatbot.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 
-// Azure OpenAI client
-builder.Services.AddSingleton(serviceProvider =>
+// Validate required configuration at startup
+try
 {
-    var configuration =
-        serviceProvider.GetRequiredService<IConfiguration>();
+    builder.Services.AddAzureOpenAIValidation(builder.Configuration);
+    builder.Services.AddAzureAISearchValidation(builder.Configuration);
+}
+catch (InvalidOperationException ex)
+{
+    Console.WriteLine($"CONFIGURATION ERROR: {ex.Message}");
+    throw;
+}
 
-    string endpoint =
-        configuration["AzureOpenAI:Endpoint"]
-        ?? throw new InvalidOperationException(
-            "Azure OpenAI endpoint is missing.");
+// Calls Microsoft Foundry deployment-based Azure OpenAI REST routes:
+// /openai/deployments/{deployment}/embeddings
+// /openai/deployments/{deployment}/chat/completions
+builder.Services.AddHttpClient<FoundryInferenceClient>();
 
-    string apiKey =
-        configuration["AzureOpenAI:ApiKey"]
-        ?? throw new InvalidOperationException(
-            "Azure OpenAI API key is missing.");
-
-    return new AzureOpenAIClient(
-        new Uri(endpoint),
-        new AzureKeyCredential(apiKey));
-});
-
-// Application services
-builder.Services.AddSingleton<IEmbeddingService, EmbeddingService>();
-
+builder.Services.AddScoped<IEmbeddingService, EmbeddingService>();
 builder.Services.AddScoped<IAzureSearchService, AzureSearchService>();
-
 builder.Services.AddScoped<IRagChatService, RagChatService>();
 
 var app = builder.Build();
 
-Console.WriteLine(
-    $"Search Endpoint: {!string.IsNullOrEmpty(builder.Configuration["AzureAISearch:Endpoint"])}");
-
-Console.WriteLine(
-    $"OpenAI Endpoint: {!string.IsNullOrEmpty(builder.Configuration["AzureOpenAI:Endpoint"])}");
-
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/Chat/Error");
     app.UseHsts();
+}
+else
+{
+    app.UseDeveloperExceptionPage();
 }
 
 app.UseHttpsRedirection();
-
 app.UseStaticFiles();
-
 app.UseRouting();
-
 app.UseAuthorization();
 
 app.MapControllerRoute(
